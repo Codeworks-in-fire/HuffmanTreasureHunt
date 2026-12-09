@@ -54,7 +54,49 @@ string onlyBits(const string& s) { string b; for (char c : s) if (c == '0' || c 
 // (see "Your answer" in the handout). Reuse your earlier helpers - later steps
 // are built from earlier ones. Be ready to explain WHY you chose each structure.
 
-string solveStep1()  { /* s1_text.txt            */ return ""; }
+string solveStep1()  {
+ 
+    vector<int> freq(256,0);
+    string s = readFile("s1_text.txt");
+    string out ="";
+    for(unsigned char i : s){
+        freq[static_cast<int>(i)]+=1;
+    }
+    set<vector<int>,greater<vector<int>>> most_freq;
+    for(int i =0 ;i< 256;i++){
+        if(freq[i]){
+            most_freq.insert({freq[i],256-i});
+
+        }
+    }
+    while(!most_freq.empty()){
+        vector<int> a = *most_freq.begin();
+        most_freq.erase(most_freq.begin());
+        out += char(256-a[1]);
+    }
+    return out ;
+
+
+    
+
+    
+
+
+
+  
+
+    
+
+     /* s1_text.txt
+                 */  
+  
+   
+   
+   
+   
+   
+   
+                }
 string solveStep2()  { /* s2_table.txt           */ return ""; }
 string solveStep3()  { /* clue1_codebook.txt     */ return ""; }
 string solveStep4()  { /* s4_queue.txt           */ return ""; }
