@@ -23,6 +23,13 @@ ll checksum(const string& s) {
     return h;
 }
 
+// binary tree
+struct Bintree {
+    int val;
+    int* c0;
+    int* c1;
+};
+
 // Reads a whole file (text or binary) into a string of bytes.
 string readFile(const string& path) {
     ifstream in(path, ios::binary);
@@ -44,7 +51,11 @@ vector<string> partsOf(const string& path) {
     }
     return parts;
 }
+/* Constructing a binary tree
+Bintree structhuffman() {
+}
 
+*/
 // Keeps only the '0' and '1' characters (removes line breaks).
 string onlyBits(const string& s) { string b; for (char c : s) if (c == '0' || c == '1') b += c; return b; }
 
@@ -55,16 +66,60 @@ string onlyBits(const string& s) { string b; for (char c : s) if (c == '0' || c 
 // are built from earlier ones. Be ready to explain WHY you chose each structure.
 
 string solveStep1()  { /* s1_text.txt            */ return ""; }
-string solveStep2()  { /* s2_table.txt           */ return ""; }
+// driver: Luis
+string solveStep2()  {
+    /* s2_table.txt */
+    vector<string> Step2_part = partsOf("s2_table.txt");
+    unordered_map<string,char> decode;
+    int i =0, temp,cap = Step2_part[0].size();
+    string sbin;
+    string larp = "";
+    while (i < cap) {
+        temp = 0;
+        sbin = "";
+        temp = (char) stoi(Step2_part[0].substr(i,2));
+        i += 2;
+        while(i < cap && Step2_part[0][i]!='\n' ) {
+            sbin.push_back(Step2_part[0][i]);
+            i ++;
+        }
+        decode.insert({sbin,temp});
+        i ++;
+    }
+    auto it = decode.begin();
+    sbin = "";
+    cap = Step2_part[1].size(), i = 0;;
+    while( i < cap){
+        larp.push_back(Step2_part[1][i]);
+        it = decode.find(larp);
+        if(it != decode.end()) {
+            sbin.push_back(decode[larp]);
+            larp = "";
+        }
+        i ++;
+    }
+    return sbin; 
+}
+
+
 string solveStep3()  { /* clue1_codebook.txt     */ return ""; }
+
 string solveStep4()  { /* s4_queue.txt           */ return ""; }
+
 string solveStep5()  { /* s5_freq.txt            */ return ""; }
+
 string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
+
 string solveStep7()  { /* s7_freq.txt            */ return ""; }
+
 string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
+
 string solveStep9()  { /* s9_bits.txt            */ return ""; }
+
 string solveStep10() { /* clue4_sealed_box.huff  (in clue4.zip) */ return ""; }
+
 string solveStep11() { /* clue5_last_lock.huff   (in clue5.zip) */ return ""; }
+
 string solveStep12() { /* s12_input.txt -> also save your file as s12.huff */ return ""; }
 
 // ----------------------------------------------------------------- main ----
