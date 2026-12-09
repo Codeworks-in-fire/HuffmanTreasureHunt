@@ -52,7 +52,8 @@ vector<string> partsOf(const string& path) {
     return parts;
 }
 /* Constructing a binary tree
-Bintree structhuffman() {
+Bintree structhuffman(const  ) {
+
 }
 
 */
@@ -77,8 +78,13 @@ string solveStep2()  {
     while (i < cap) {
         temp = 0;
         sbin = "";
-        temp = (char) stoi(Step2_part[0].substr(i,2));
-        i += 2;
+        while (i < cap && Step2_part[0][i]!=' ') {
+            sbin.push_back(Step2_part[0][i]);
+            i++;
+        }
+        temp = (char) stoi(sbin);
+        sbin = "";
+        i ++;
         while(i < cap && Step2_part[0][i]!='\n' ) {
             sbin.push_back(Step2_part[0][i]);
             i ++;
@@ -102,7 +108,43 @@ string solveStep2()  {
 }
 
 
-string solveStep3()  { /* clue1_codebook.txt     */ return ""; }
+string solveStep3()  { /* clue1_codebook.txt     */
+    vector<string> Step2_part = partsOf("clue1_codebook.txt");
+    unordered_map<string,char> decode;
+    int i =0, temp,cap = Step2_part[0].size();
+    string sbin;
+    string larp = "";
+    while (i < cap) {
+        temp = 0;
+        sbin = "";
+        while (i < cap && Step2_part[0][i]!=' ') {
+            sbin.push_back(Step2_part[0][i]);
+            i++;
+        }
+        temp = (char) stoi(sbin);
+        sbin = "";
+        i ++;
+        while(i < cap && Step2_part[0][i]!='\n' ) {
+            sbin.push_back(Step2_part[0][i]);
+            i ++;
+        }
+        decode.insert({sbin,temp});
+        i ++;
+    }
+    auto it = decode.begin();
+    sbin = "";
+    cap = Step2_part[1].size(), i = 0;;
+    while( i < cap){
+        larp.push_back(Step2_part[1][i]);
+        it = decode.find(larp);
+        if(it != decode.end()) {
+            sbin.push_back(decode[larp]);
+            larp = "";
+        }
+        i ++;
+    }
+    return sbin; 
+}
 
 string solveStep4()  { /* s4_queue.txt           */ return ""; }
 
