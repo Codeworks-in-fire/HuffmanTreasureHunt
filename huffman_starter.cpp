@@ -65,7 +65,7 @@ string onlyBits(const string& s) { string b; for (char c : s) if (c == '0' || c 
 // helper functions you need, write them above, and return the step's answer
 // (see "Your answer" in the handout). Reuse your earlier helpers - later steps
 // are built from earlier ones. Be ready to explain WHY you chose each structure.
-
+//driver: Denys
 string solveStep1()  {
  
     vector<int> freq(256,0);
@@ -136,8 +136,13 @@ string solveStep2()  {
     }
     auto it = decode.begin();
     sbin = "";
-    cap = Step2_part[1].size(), i = 0;;
+    Step2_part[1] = onlyBits(Step2_part[1]);
+    cap = Step2_part[1].size(), i = 0;
     while( i < cap){
+        if(Step2_part[1][i] == '\n') {
+            i++;
+            continue;
+        }
         larp.push_back(Step2_part[1][i]);
         it = decode.find(larp);
         if(it != decode.end()) {
@@ -175,12 +180,16 @@ string solveStep3()  { /* clue1_codebook.txt     */
     }
     auto it = decode.begin();
     sbin = "";
-    cap = Step2_part[1].size(), i = 0;;
+    cap = Step2_part[1].size(), i = 0;
     while( i < cap){
+        if (Step2_part[1][i] == '\n') {
+            i ++;
+            continue;
+        }
         larp.push_back(Step2_part[1][i]);
         it = decode.find(larp);
         if(it != decode.end()) {
-            sbin.push_back(decode[larp]);
+            sbin.push_back(it -> second);
             larp = "";
         }
         i ++;
