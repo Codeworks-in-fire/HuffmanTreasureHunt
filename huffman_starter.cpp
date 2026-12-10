@@ -124,7 +124,7 @@ string solveStep2()  {
             sbin.push_back(Step2_part[0][i]);
             i++;
         }
-        temp = (char) stoi(sbin);
+        temp = stoi(sbin);
         sbin = "";
         i ++;
         while(i < cap && Step2_part[0][i]!='\n' ) {
@@ -163,7 +163,7 @@ string solveStep3()  { /* clue1_codebook.txt     */
             sbin.push_back(Step2_part[0][i]);
             i++;
         }
-        temp = (char) stoi(sbin);
+        temp = stoi(sbin);
         sbin = "";
         i ++;
         while(i < cap && Step2_part[0][i]!='\n' ) {
