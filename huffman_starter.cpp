@@ -45,7 +45,7 @@ struct Bintree {
 };
 
 struct Compare {
-    bool operator()(const Bintree*& a, const Bintree*& b) const {
+    bool operator()(const Bintree* a, const Bintree* b) const {
         // Use '>' for a min-heap (smallest priority value goes to the top)
         if (a -> freq != b -> freq) {
             return a -> freq > b -> freq;
@@ -298,13 +298,13 @@ string solveStep4()  {
      }
 
 string solveStep5()  { /* s5_freq.txt            */ 
-    ifstream file("s5_freq.txt");
     int id= 0;
     int t1,t2,i = 0,cap;
     char c;
     string temp;
     Bintree* curr = new Bintree(-1,-1);
     Bintree* curr2 = curr;
+    Bintree* root = curr;
     priority_queue<Bintree*,vector<Bintree*> , Compare> smallest_tracker ; // freq then id
     vector<pair<int,int>> inputs; // ascii value and freq
     string t = partsOf("s5_freq.txt")[0];
@@ -324,17 +324,68 @@ string solveStep5()  { /* s5_freq.txt            */
         }
         i++;
         t1 = stoi(temp);
-        inputs.push({t2,t1}); 
+        inputs.push_back({t2,t1}); 
     }
     sort(inputs.begin(),inputs.end(),[](const pair<int,int>& a, const pair<int,int>& b) {
         return a.first < b.first; // Use '>' for descending order
     });
+    id = inputs.size();
     for (int j = 0; j < inputs.size(); j ++) {
         curr = new Bintree(j,inputs[j].second);
-        smallest_tracker.push_back(curr);
+        smallest_tracker.push(curr);
     }
     while(smallest_tracker.size() > 1) {
         curr = smallest_tracker.top();
+        smallest_tracker.pop();
+        curr2 = smallest_tracker.top();
+        smallest_tracker.pop();
+        root = new Bintree(id,curr,curr2, curr -> freq + curr2 -> freq);
+        smallest_tracker.push(root);
+        id ++;
+    }
+    cap = inputs.size();
+    // Traversal
+    temp = "";
+    vector<pair<char,string>> Codes;
+    stack<Bintree*> hist;
+    curr = root;
+    bool found = true;
+    while (found) {
+        if(curr -> c0 != nullptr) {
+            hist.push(curr);
+            curr = curr-> c0;
+            temp.push_back('0');
+        } else if (curr -> c1  != nullptr) {
+            hist.push(curr);
+            curr = curr-> c1;
+            temp.push_back('1');
+        } else {
+            Codes.push_back(pair<char,string> {(char) (inputs[curr -> ident].first),temp });
+            curr2 = curr;
+            while(curr-> c1 == nullptr || curr -> c1 == curr2 ) {
+                if (curr == root) {
+                    found = false;
+                    break;
+                }
+                temp.pop_back();
+                curr2 = curr;
+                curr = hist.top();
+                hist.pop();
+            }
+            if (found) {
+                hist.push(curr);
+                curr = curr -> c1;
+                temp.push_back('1');
+                
+            }
+        }
+    }
+    temp = "";
+    sort(Codes.begin(),Codes.end(),[](const pair<char,string>& a, const pair<char,string>& b) {
+        return a.first < b.first; // Use '>' for descending order
+    });
+    for(int j = 0; j < Codes.size() ; j++ ) {
+        temp += Codes[j].second;
     }
 
 
@@ -343,7 +394,10 @@ string solveStep5()  { /* s5_freq.txt            */
 
 
 
-    return ""; 
+
+
+
+    return temp; 
 }
 
 string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
