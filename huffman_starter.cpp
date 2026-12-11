@@ -25,9 +25,33 @@ ll checksum(const string& s) {
 
 // binary tree
 struct Bintree {
-    int val;
-    int* c0;
-    int* c1;
+    int ident;
+    int freq;
+    Bintree* c0;
+    Bintree* c1;
+    Bintree(int value, int frequ) {
+        ident = value;
+        freq = frequ;
+        c0 = nullptr;
+        c1 = nullptr;
+    }
+    Bintree(int value, Bintree* left, Bintree* right,int frequ) {
+        ident = value;
+        freq = frequ;
+        c0 = left;
+        c1 = right;
+    }
+
+};
+
+struct Compare {
+    bool operator()(const Bintree* a, const Bintree* b) const {
+        // Use '>' for a min-heap (smallest priority value goes to the top)
+        if (a -> freq != b -> freq) {
+            return a -> freq > b -> freq;
+        }
+        return a -> ident  > b -> ident;
+    }
 };
 
 // Reads a whole file (text or binary) into a string of bytes.
@@ -52,8 +76,57 @@ vector<string> partsOf(const string& path) {
     return parts;
 }
 /* Constructing a binary tree
-Bintree structhuffman(const  ) {
+Bintree* Huffmanencode(const string& codes) {
+    Bintree* head = new Bintree('\0');
+    Bintree* curr = head;
+    int i = 0,cap = codes.size();
+    char c;
+    string t1 = "";
+    while (i < cap) {
+        t1 = "";
+        curr = head;
+        while(codes[i] != ' ') {
+            t1.push_back(codes[i]);
+            i++;
+        }
+        i ++;
+        c = (char) stoi(t1);
+        while (i < cap && codes[i] != '\n') {
+            if(codes[i] == '1') {
+                if(curr -> c1 == nullptr) {
+                    curr -> c1  = new Bintree('\0');
+                }
+                curr = curr -> c1;
+            } else {
+                if(curr -> c0 == nullptr) {
+                    curr -> c0  = new Bintree('\0');
+                }
+                curr = curr -> c0;
+            }
+            i ++;
+        }
+        curr -> val = c;
+        i ++;
+    }
+    return head;
+}
 
+
+string decode( Bintree*  head, const string& message ) {
+    Bintree* curr = head;
+    string m1 = "";
+    for(const char& d : message ) {
+        if (d == '1') {
+            curr = curr -> c1;
+        } else {
+            curr = curr -> c0;
+        }
+        if (curr -> val !=  '\0') {
+            m1.push_back(curr -> val);
+            curr = head;
+        }
+    }
+    return m1;
 }
 
 */
@@ -136,7 +209,6 @@ string solveStep2()  {
     }
     auto it = decode.begin();
     sbin = "";
-    Step2_part[1] = onlyBits(Step2_part[1]);
     cap = Step2_part[1].size(), i = 0;
     while( i < cap){
         if(Step2_part[1][i] == '\n') {
@@ -225,7 +297,108 @@ string solveStep4()  {
 
      }
 
-string solveStep5()  { /* s5_freq.txt            */ return ""; }
+string solveStep5()  { /* s5_freq.txt            */ 
+    int id= 0;
+    int t1,t2,i = 0,cap;
+    char c;
+    string temp;
+    Bintree* curr = new Bintree(-1,-1);
+    Bintree* curr2 = curr;
+    Bintree* root = curr;
+    priority_queue<Bintree*,vector<Bintree*> , Compare> smallest_tracker ; // freq then id
+    vector<pair<int,int>> inputs; // ascii value and freq
+    string t = partsOf("s5_freq.txt")[0];
+    cap = t.size();
+    while(i < cap) {
+        temp = "";
+        while (i < cap && t[i] != ' ') {
+            temp.push_back(t[i]);
+            i ++;
+        }
+        i ++;
+        t2 = stoi(temp);
+        temp = "";
+        while(i < cap && t[i] != '\n') {
+            temp.push_back(t[i]);
+            i ++;
+        }
+        i++;
+        t1 = stoi(temp);
+        inputs.push_back({t2,t1}); 
+    }
+    sort(inputs.begin(),inputs.end(),[](const pair<int,int>& a, const pair<int,int>& b) {
+        return a.first < b.first; // Use '>' for descending order
+    });
+    id = inputs.size();
+    for (int j = 0; j < inputs.size(); j ++) {
+        curr = new Bintree(j,inputs[j].second);
+        smallest_tracker.push(curr);
+    }
+    while(smallest_tracker.size() > 1) {
+        curr = smallest_tracker.top();
+        smallest_tracker.pop();
+        curr2 = smallest_tracker.top();
+        smallest_tracker.pop();
+        root = new Bintree(id,curr,curr2, curr -> freq + curr2 -> freq);
+        smallest_tracker.push(root);
+        id ++;
+    }
+    cap = inputs.size();
+    // Traversal
+    temp = "";
+    vector<pair<char,string>> Codes;
+    stack<Bintree*> hist;
+    curr = root;
+    bool found = true;
+    while (found) {
+        if(curr -> c0 != nullptr) {
+            hist.push(curr);
+            curr = curr-> c0;
+            temp.push_back('0');
+        } else if (curr -> c1  != nullptr) {
+            hist.push(curr);
+            curr = curr-> c1;
+            temp.push_back('1');
+        } else {
+            Codes.push_back(pair<char,string> {(char) (inputs[curr -> ident].first),temp });
+            curr2 = curr;
+            while(curr-> c1 == nullptr || curr -> c1 == curr2 ) {
+                if (curr == root) {
+                    found = false;
+                    break;
+                }
+                temp.pop_back();
+                curr2 = curr;
+                curr = hist.top();
+                hist.pop();
+            }
+            if (found) {
+                hist.push(curr);
+                curr = curr -> c1;
+                temp.push_back('1');
+                
+            }
+        }
+    }
+    temp = "";
+    sort(Codes.begin(),Codes.end(),[](const pair<char,string>& a, const pair<char,string>& b) {
+        return a.first < b.first; // Use '>' for descending order
+    });
+    for(int j = 0; j < Codes.size() ; j++ ) {
+        temp += Codes[j].second;
+    }
+
+
+
+
+
+
+
+
+
+
+    return temp; 
+}
 
 string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
 
