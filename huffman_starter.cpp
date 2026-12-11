@@ -132,6 +132,76 @@ string decode( Bintree*  head, const string& message ) {
 */
 // Keeps only the '0' and '1' characters (removes line breaks).
 string onlyBits(const string& s) { string b; for (char c : s) if (c == '0' || c == '1') b += c; return b; }
+ 
+Bintree* getTree(const string& table, vector<pair<int,int>>& inputs) {
+    int id= 0;
+    int t1,t2,i = 0,cap;
+    char c;
+    string temp;
+    Bintree* curr = new Bintree(-1,-1);
+    Bintree* curr2 = curr;
+    Bintree* root = curr;
+    priority_queue<Bintree*,vector<Bintree*> , Compare> smallest_tracker ; // freq then id
+    // inputs are categorised as ascii value and freq
+    string t = table;
+    cap = t.size();
+    while(i < cap) {
+        temp = "";
+        while (i < cap && t[i] != ' ') {
+            temp.push_back(t[i]);
+            i ++;
+        }
+        i ++;
+        t2 = stoi(temp);
+        temp = "";
+        while(i < cap && t[i] != '\n') {
+            temp.push_back(t[i]);
+            i ++;
+        }
+        i++;
+        t1 = stoi(temp);
+        inputs.push_back({t2,t1}); 
+    }
+    sort(inputs.begin(),inputs.end(),[](const pair<int,int>& a, const pair<int,int>& b) {
+        return a.first < b.first; // Use '>' for descending order
+    });
+    id = inputs.size();
+    for (int j = 0; j < inputs.size(); j ++) {
+        curr = new Bintree(j,inputs[j].second);
+        smallest_tracker.push(curr);
+    }
+    while(smallest_tracker.size() > 1) {
+        curr = smallest_tracker.top();
+        smallest_tracker.pop();
+        curr2 = smallest_tracker.top();
+        smallest_tracker.pop();
+        root = new Bintree(id,curr,curr2, curr -> freq + curr2 -> freq);
+        smallest_tracker.push(root);
+        id ++;
+    }
+    return root;
+}
+
+string decode( Bintree*  head,const string& message, vector<pair<int,int>>& Decodes ) {
+    Bintree* curr = head;
+    string m1 = "";
+    int cap = Decodes.size();
+
+    for(const char& d : message ) {
+        if (d == '1') {
+            curr = curr -> c1;
+        } else {
+            curr = curr -> c0;
+        }
+        if (curr -> ident < cap) {
+            m1.push_back((char) (Decodes[curr -> ident].first));
+            curr = head;
+        }
+    }
+    return m1;
+}
+
+
 
 // ------------------------------------------------------------ your code ----
 // Design is YOUR decision. For each step, decide which data structures and
@@ -388,19 +458,18 @@ string solveStep5()  { /* s5_freq.txt            */
         temp += Codes[j].second;
     }
 
-
-
-
-
-
-
-
-
-
     return temp; 
 }
-
-string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
+// driver: Luis
+string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */
+    vector<string> t = partsOf("/home/luis/Desktop/luis/HuffmanTreasureHunt/clue2/clue2_frequency_scroll.txt");
+    vector<pair<int,int>> Decoding;
+    Bintree* Tree1 = getTree(t[0],Decoding);
+    t[1] = onlyBits(t[1]);
+    string ans = decode(Tree1,t[1],Decoding);
+    
+    return ans; 
+    }
 
 string solveStep7()  { /* s7_freq.txt            */ return ""; }
 
