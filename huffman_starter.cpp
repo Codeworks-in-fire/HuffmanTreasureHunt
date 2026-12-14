@@ -22,6 +22,28 @@ ll checksum(const string& s) {
     for (unsigned char b : s) h = (h * 131 + b) % MOD;
     return h;
 }
+// Splits a clue .txt file into its parts. A line starting with "# Part" starts
+// a new part; other "#" lines are skipped. parts[0] = Part A, parts[1] = Part B ...
+string readFile(const string& path) {
+    ifstream in(path, ios::binary);
+    if (!in) { cerr << "Cannot open " << path << "\n"; exit(1); }
+    return string((istreambuf_iterator<char>(in)), istreambuf_iterator<char>());
+}
+
+// Splits a clue .txt file into its parts. A line starting with "# Part" starts
+// a new part; other "#" lines are skipped. parts[0] = Part A, parts[1] = Part B ...
+vector<string> partsOf(const string& path) {
+    istringstream in(readFile(path)); string line; vector<string> parts;
+    while (getline(in, line)) {
+        if (!line.empty() && line[0] == '#') {
+            if (line.find("Part") != string::npos) parts.push_back("");
+            continue;
+        }
+        if (parts.empty()) parts.push_back("");
+        parts.back() += line + "\n";
+    }
+    return parts;
+}
 
 // binary tree
 struct Bintree {
@@ -54,26 +76,22 @@ struct Compare {
     }
 };
 
-// Reads a whole file (text or binary) into a string of bytes.
-string readFile(const string& path) {
-    ifstream in(path, ios::binary);
-    if (!in) { cerr << "Cannot open " << path << "\n"; exit(1); }
-    return string((istreambuf_iterator<char>(in)), istreambuf_iterator<char>());
-}
-
-// Splits a clue .txt file into its parts. A line starting with "# Part" starts
-// a new part; other "#" lines are skipped. parts[0] = Part A, parts[1] = Part B ...
-vector<string> partsOf(const string& path) {
-    istringstream in(readFile(path)); string line; vector<string> parts;
-    while (getline(in, line)) {
-        if (!line.empty() && line[0] == '#') {
-            if (line.find("Part") != string::npos) parts.push_back("");
-            continue;
-        }
-        if (parts.empty()) parts.push_back("");
-        parts.back() += line + "\n";
+void  PreOrder(Bintree* root,string & s,vector<pair<int,int>> & Decode){
+    if(root== nullptr){
+        return ;
     }
-    return parts;
+    if(root->ident>= Decode.size()){
+        s+= '0';
+
+    }
+    else{
+        s+='1';
+        s+= bitset<8>(Decode[root->ident].first).to_string();
+    }
+    PreOrder(root->c0,s,Decode);
+    PreOrder(root->c1,s,Decode);
+    
+    
 }
 /* Constructing a binary tree
 Bintree* Huffmanencode(const string& codes) {
@@ -136,7 +154,6 @@ string onlyBits(const string& s) { string b; for (char c : s) if (c == '0' || c 
 Bintree* getTree(const string& table, vector<pair<int,int>>& inputs) {
     int id= 0;
     int t1,t2,i = 0,cap;
-    char c;
     string temp;
     Bintree* curr = new Bintree(-1,-1);
     Bintree* curr2 = curr;
@@ -338,7 +355,7 @@ string solveStep3()  { /* clue1_codebook.txt     */
     }
     return sbin; 
 }
-
+//Driver: Denys
 string solveStep4()  { 
     ifstream file("s4_queue.txt");
     int num ;
@@ -366,11 +383,10 @@ string solveStep4()  {
 
 
      }
-
+//driver:Luis
 string solveStep5()  { /* s5_freq.txt            */ 
     int id= 0;
     int t1,t2,i = 0,cap;
-    char c;
     string temp;
     Bintree* curr = new Bintree(-1,-1);
     Bintree* curr2 = curr;
@@ -397,7 +413,7 @@ string solveStep5()  { /* s5_freq.txt            */
         inputs.push_back({t2,t1}); 
     }
     sort(inputs.begin(),inputs.end(),[](const pair<int,int>& a, const pair<int,int>& b) {
-        return a.first < b.first; // Use '>' for descending order
+        return a.first < b.first; 
     });
     id = inputs.size();
     for (int j = 0; j < inputs.size(); j ++) {
@@ -462,7 +478,7 @@ string solveStep5()  { /* s5_freq.txt            */
 }
 // driver: Luis
 string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */
-    vector<string> t = partsOf("/home/luis/Desktop/luis/HuffmanTreasureHunt/clue2/clue2_frequency_scroll.txt");
+    vector<string> t = partsOf("clue2/clue2_frequency_scroll.txt");
     vector<pair<int,int>> Decoding;
     Bintree* Tree1 = getTree(t[0],Decoding);
     t[1] = onlyBits(t[1]);
@@ -470,8 +486,21 @@ string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */
     
     return ans; 
     }
+//driver: Denys
+string solveStep7()  { 
+    vector<pair<int,int>> Decode; // ascii then frequency
+    
+    string t = partsOf("s7_freq.txt")[0];
+    
+    Bintree* root =getTree(t,Decode);
 
-string solveStep7()  { /* s7_freq.txt            */ return ""; }
+    string s = "";
+    PreOrder(root,s,Decode);
+    return s ;
+
+
+
+    }
 
 string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
 
@@ -484,7 +513,8 @@ string solveStep11() { /* clue5_last_lock.huff   (in clue5.zip) */ return ""; }
 string solveStep12() { /* s12_input.txt -> also save your file as s12.huff */ return ""; }
 
 // ----------------------------------------------------------------- main ----
-// Run:  ./huff 3     -> prints step 3's answer and its stage key
+// Run:  ./huff 3     -> prints step 3's answer and
+//  its stage key
 int main(int argc, char** argv) {
     if (argc < 2) { cout << "Usage: ./huff <step 1-12>\n"; return 0; }
     int step = atoi(argv[1]);
