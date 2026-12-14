@@ -503,8 +503,25 @@ string solveStep7()  {
     }
 
 string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
-
-string solveStep9()  { /* s9_bits.txt            */ return ""; }
+// driver: Luis
+string solveStep9()  { /* s9_bits.txt            */ 
+    string s = "";
+    string temp;
+    string input = partsOf("s9_bits.txt")[0];
+    input.pop_back();
+    int i = 0;
+    while(i+7 < input.size()) {
+        s += static_cast<char>(stoi(input.substr(i,8), nullptr, 2));
+        i += 8;
+    }
+    
+    temp = input.substr(i);
+    while(temp.size() < 8) {
+        temp += '0';
+    }
+    s += static_cast<char> (stoi(temp,nullptr,2));
+    return s; 
+}
 
 string solveStep10() { /* clue4_sealed_box.huff  (in clue4.zip) */ return ""; }
 
