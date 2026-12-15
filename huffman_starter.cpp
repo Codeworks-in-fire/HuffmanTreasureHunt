@@ -95,26 +95,7 @@ void  PreOrder(Bintree* root,string & s,vector<pair<int,int>> & Decode){
     
     
 }
-Bintree* fromStr(string s, int& d){
-  
 
-    if ( d >= s.size()){return nullptr ;}
-    Bintree* child= new Bintree(-1,0); 
-    
-    if(s[d]=='0'){
-        child->ident = 257;
-        d+= 1; 
-        child->c0 = fromStr(s,d);
-        child->c1= fromStr(s,d);
-
-    }
-    else{
-        d++;
-        string t = s.substr(d,8);
-        d += 8;
-        child->ident = stoi(t,nullptr,2);}
-    return child; }
-        
 
 Bintree* fromStr(string s, int& d){
   
@@ -194,7 +175,38 @@ Bintree* getTree(const string& table, vector<pair<int,int>>& inputs) {
     return root;
 }
 
-string decode( Bintree*  head,const string& message, vector<pair<int,int>>& Decodes ) {
+Bintree*  getTree( vector<pair<int,uint32_t>>& inputs) {
+    int id= 0;
+    int t1,t2,i = 0,cap;
+    string temp;
+    Bintree* curr = new Bintree(-1,-1);
+    Bintree* curr2 = curr;
+    Bintree* root = curr;
+    priority_queue<Bintree*,vector<Bintree*> , Compare> smallest_tracker ; // freq then id
+    // inputs are categorised as ascii value and freq
+    string t = table;
+   
+    sort(inputs.begin(),inputs.end(),[](const pair<int,uint32_t>& a, const pair<int,uint32_t>& b) {
+        return a.first < b.first; // Use '>' for descending order
+    });
+    id = inputs.size();
+    for (int j = 0; j < inputs.size(); j ++) {
+        curr = new Bintree(j,inputs[j].second);
+        smallest_tracker.push(curr);
+    }
+    while(smallest_tracker.size() > 1) {
+        curr = smallest_tracker.top();
+        smallest_tracker.pop();
+        curr2 = smallest_tracker.top();
+        smallest_tracker.pop();
+        root = new Bintree(id,curr,curr2, curr -> freq + curr2 -> freq);
+        smallest_tracker.push(root);
+        id ++;
+    }
+    return root;
+}
+
+string decode( Bintree*  head,const string& message, vector<pair<int,uint32_t>>& Decodes ) {
     Bintree* curr = head;
     string m1 = "";
     int cap = Decodes.size();
@@ -233,28 +245,6 @@ string decode( Bintree*  head,const string& message ) {
     }
     return m1;
 }
-
-string decode( Bintree*  head,const string& message ) {
-    Bintree* curr = head;
-    string m1 = "";
-
-    for(const char& d : message ) {
-        if (d == '\n') {
-            continue;
-        }
-        if (d == '1') {
-            curr = curr -> c1;
-        } else {
-            curr = curr -> c0;
-        }
-        if (curr -> ident < 257) {
-            m1.push_back((char) curr -> ident);
-            curr = head;
-        }
-    }
-    return m1;
-}
-
 
 
 // ------------------------------------------------------------ your code ----
@@ -567,7 +557,33 @@ string solveStep9()  { /* s9_bits.txt            */
     return s; 
 }
 
-string solveStep10() { /* clue4_sealed_box.huff  (in clue4.zip) */ return ""; }
+string solveStep10() {
+    ifstream file("clue4/clue4_sealed_box.huff",ios::binary);
+    string s((istreambuf_iterator<char>(file)),
+    istreambuf_iterator<char>());
+    vector<pair<int,int>> Codes;
+    cout<< s.substr(0,4) << endl;
+    int i = 1;
+    int temp,temp2;
+    int cap = s[4]; 
+    cout<<cap<<endl; 
+    while(i < = cap) {
+        Codes[i/5].first = s[i];
+        Codes[i/5].second= s.substr(i+1,4);
+        i+= 5; 
+    }
+
+    string message;
+    Bintree* root = getTree(Codes);
+    
+
+
+    return decode;  
+
+
+
+}
+
 
 string solveStep11() { /* clue5_last_lock.huff   (in clue5.zip) */ return ""; }
 
