@@ -112,8 +112,9 @@ Bintree* fromStr(string s, int& d){
         d++;
         string t = s.substr(d,8);
         d += 8;
-        child->ident = stoi(t,nullptr,2);
-        cout << t<< " "<<(char)(child -> ident) << endl;
+        child->ident = stoi(t,nullptr,2);}
+    return child; }
+        
 
 Bintree* fromStr(string s, int& d){
   
