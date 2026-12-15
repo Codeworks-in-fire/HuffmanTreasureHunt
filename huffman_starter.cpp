@@ -95,25 +95,7 @@ void  PreOrder(Bintree* root,string & s,vector<pair<int,int>> & Decode){
     
     
 }
-Bintree* fromStr(string s, int& d){
-  
 
-    if ( d >= s.size()){return nullptr ;}
-    Bintree* child= new Bintree(-1,0); 
-    
-    if(s[d]=='0'){
-        child->ident = 257;
-        d+= 1; 
-        child->c0 = fromStr(s,d);
-        child->c1= fromStr(s,d);
-
-    }
-    else{
-        d++;
-        string t = s.substr(d,8);
-        d += 8;
-        child->ident = stoi(t,nullptr,2);
-        cout << t<< " "<<(char)(child -> ident) << endl;
 
 Bintree* fromStr(string s, int& d){
   
@@ -232,28 +214,6 @@ string decode( Bintree*  head,const string& message ) {
     }
     return m1;
 }
-
-string decode( Bintree*  head,const string& message ) {
-    Bintree* curr = head;
-    string m1 = "";
-
-    for(const char& d : message ) {
-        if (d == '\n') {
-            continue;
-        }
-        if (d == '1') {
-            curr = curr -> c1;
-        } else {
-            curr = curr -> c0;
-        }
-        if (curr -> ident < 257) {
-            m1.push_back((char) curr -> ident);
-            curr = head;
-        }
-    }
-    return m1;
-}
-
 
 
 // ------------------------------------------------------------ your code ----
