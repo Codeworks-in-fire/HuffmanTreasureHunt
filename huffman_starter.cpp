@@ -17,6 +17,7 @@ typedef long long ll;
 // ---------------------------------------------------------------- given ----
 // Stage key: run this on your answer and show the number to your teacher.
 
+
 const ll MOD = 1000000007LL;
 ll checksum(const string& s) {
     ll h = 0;
@@ -114,7 +115,29 @@ Bintree* fromStr(string s, int& d){
         child->ident = stoi(t,nullptr,2);
         cout << t<< " "<<(char)(child -> ident) << endl;
 
+Bintree* fromStr(string s, int& d){
+  
+
+    if ( d >= s.size()){return nullptr ;}
+    Bintree* child= new Bintree(-1,0); 
+    
+    if(s[d]=='0'){
+        child->ident = 257;
+        d+= 1; 
+        child->c0 = fromStr(s,d);
+        child->c1= fromStr(s,d);
+
     }
+    else{
+        d++;
+        string t = s.substr(d,8);
+        d += 8;
+        child->ident = stoi(t,nullptr,2);
+        cout << t<< " "<<(char)(child -> ident) << endl;
+
+    }
+    return child ; 
+
     return child ; 
 
 }
@@ -183,6 +206,27 @@ string decode( Bintree*  head,const string& message, vector<pair<int,int>>& Deco
         }
         if (curr -> ident < cap) {
             m1.push_back((char) (Decodes[curr -> ident].first));
+            curr = head;
+        }
+    }
+    return m1;
+}
+
+string decode( Bintree*  head,const string& message ) {
+    Bintree* curr = head;
+    string m1 = "";
+
+    for(const char& d : message ) {
+        if (d == '\n') {
+            continue;
+        }
+        if (d == '1') {
+            curr = curr -> c1;
+        } else {
+            curr = curr -> c0;
+        }
+        if (curr -> ident < 257) {
+            m1.push_back((char) curr -> ident);
             curr = head;
         }
     }
