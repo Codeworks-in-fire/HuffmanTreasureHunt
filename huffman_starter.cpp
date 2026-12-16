@@ -50,7 +50,7 @@ vector<string> partsOf(const string& path) {
 // binary tree
 struct Bintree {
     int ident;
-    int freq;
+    ll freq;
     Bintree* c0;
     Bintree* c1;
     Bintree(int value, int frequ) {
@@ -78,7 +78,7 @@ struct Compare {
     }
 };
 
-void  PreOrder(Bintree* root,string & s,vector<pair<int,int>> & Decode){
+void  PreOrder(Bintree* root,string & s,vector<pair<int,uint32_t>> & Decode){
     if(root== nullptr){
         return ;
     }
@@ -96,6 +96,15 @@ void  PreOrder(Bintree* root,string & s,vector<pair<int,int>> & Decode){
     
 }
 
+void byte4_to_freq(const string& s, int it, uint32_t& ans) {
+    it  = 5*it;
+    ans = 0;
+    uint8_t b = 0;
+    for (int  k = 1; k < 5; k ++) {
+        b = s[it + k];
+        ans = (ans << 8) | b;
+    }
+}
 
 Bintree* fromStr(string s, int& d){
   
@@ -120,14 +129,13 @@ Bintree* fromStr(string s, int& d){
     }
     return child ; 
 
-    return child ; 
 
 }
 
 // Keeps only the '0' and '1' characters (removes line breaks).
 string onlyBits(const string& s) { string b; for (char c : s) if (c == '0' || c == '1') b += c; return b; }
  
-Bintree* getTree(const string& table, vector<pair<int,int>>& inputs) {
+Bintree* getTree(const string& table, vector<pair<int,uint32_t>>& inputs) {
     int id= 0;
     int t1,t2,i = 0,cap;
     string temp;
@@ -155,7 +163,7 @@ Bintree* getTree(const string& table, vector<pair<int,int>>& inputs) {
         t1 = stoi(temp);
         inputs.push_back({t2,t1}); 
     }
-    sort(inputs.begin(),inputs.end(),[](const pair<int,int>& a, const pair<int,int>& b) {
+    sort(inputs.begin(),inputs.end(),[](const pair<int,uint32_t>& a, const pair<int,uint32_t>& b) {
         return a.first < b.first; // Use '>' for descending order
     });
     id = inputs.size();
@@ -184,7 +192,6 @@ Bintree*  getTree( vector<pair<int,uint32_t>>& inputs) {
     Bintree* root = curr;
     priority_queue<Bintree*,vector<Bintree*> , Compare> smallest_tracker ; // freq then id
     // inputs are categorised as ascii value and freq
-    string t = table;
    
     sort(inputs.begin(),inputs.end(),[](const pair<int,uint32_t>& a, const pair<int,uint32_t>& b) {
         return a.first < b.first; // Use '>' for descending order
@@ -506,7 +513,7 @@ string solveStep5()  { /* s5_freq.txt            */
 // driver: Luis
 string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */
     vector<string> t = partsOf("clue2/clue2_frequency_scroll.txt");
-    vector<pair<int,int>> Decoding;
+    vector<pair<int,uint32_t>> Decoding;
     Bintree* Tree1 = getTree(t[0],Decoding);
     t[1] = onlyBits(t[1]);
     string ans = decode(Tree1,t[1],Decoding);
@@ -515,7 +522,7 @@ string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */
     }
 //driver: Denys
 string solveStep7()  { 
-    vector<pair<int,int>> Decode; // ascii then frequency
+    vector<pair<int,uint32_t>> Decode; // ascii then frequency
     
     string t = partsOf("s7_freq.txt")[0];
     
@@ -561,24 +568,35 @@ string solveStep10() {
     ifstream file("clue4/clue4_sealed_box.huff",ios::binary);
     string s((istreambuf_iterator<char>(file)),
     istreambuf_iterator<char>());
-    vector<pair<int,int>> Codes;
+    vector<pair<int,uint32_t>> Codes;
     cout<< s.substr(0,4) << endl;
     int i = 1;
-    int temp,temp2;
     int cap = s[4]; 
     cout<<cap<<endl; 
-    while(i < = cap) {
-        Codes[i/5].first = s[i];
-        Codes[i/5].second= s.substr(i+1,4);
-        i+= 5; 
+    while(i <= cap) {
+        Codes.push_back(pair<int,uint32_t> {0,0});
+        Codes[i - 1].first = s[5*i];
+        byte4_to_freq(s,i,Codes[i - 1].second);
+        i++; 
+        cout << Codes[i-1].first << endl;
     }
 
+    i = 5*i;
     string message;
     Bintree* root = getTree(Codes);
-    
+    cap = s.size();
+    while(i < cap ) {
+        for(int j = 0; j < 8; j ++) {
+            message.push_back(static_cast<char>('0' + ((s[i] >> (7 - j)) & 1)));
+        }
+        i ++;
+    }
+
+    string ans = decode(root,message,Codes);
 
 
-    return decode;  
+
+    return ans;  
 
 
 
@@ -609,3 +627,20 @@ int main(int argc, char** argv) {
     cout << "Stage key: " << checksum(answer) << "  (last two digits: " << checksum(answer) % 100 << ")\n";
     return 0;
 }
+
+
+
+/*
+./huff 1
+./huff 2
+./huff 3
+./huff 4
+./huff 5
+./huff 6
+./huff 7
+./huff 8
+./huff 9
+./huff 10
+./huff 11
+./huff 12
+*/
