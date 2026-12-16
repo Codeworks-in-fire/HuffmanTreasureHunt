@@ -106,6 +106,15 @@ void byte4_to_freq(const string& s, int it, uint32_t& ans) {
     }
 }
 
+array<char, 4> packFreqByte(uint32_t value) {
+    return {
+        static_cast<char>((value >> 24) & 0xFF),
+        static_cast<char>((value >> 16) & 0xFF),
+        static_cast<char>((value >> 8)  & 0xFF),
+        static_cast<char>( value        & 0xFF)
+    };
+}
+
 Bintree* fromStr(string s, int& d){
   
 
@@ -124,7 +133,6 @@ Bintree* fromStr(string s, int& d){
         string t = s.substr(d,8);
         d += 8;
         child->ident = stoi(t,nullptr,2);
-        cout << t<< " "<<(char)(child -> ident) << endl;
 
     }
     return child ; 
@@ -251,6 +259,111 @@ string decode( Bintree*  head,const string& message ) {
         }
     }
     return m1;
+}
+
+void createTable(const string& s, vector<pair<int,uint32_t>>& Table) {
+    vector<int> freq(256,0);
+    for(unsigned char i : s){
+        freq[static_cast<int>(i)]+=1;
+    }
+    for(int i =0 ;i< 256;i++){
+        if(freq[i]){
+            Table.push_back({ i, freq[i]});
+
+        }
+    }
+   
+}
+
+    
+void getCodesTree(unordered_map<char,string>& Codes, Bintree* root, vector<pair<int,uint32_t>>& inputs) {
+    string temp = "";
+    stack<Bintree*> hist;
+    Bintree* curr = root;
+    Bintree* curr2 = curr;
+    bool found = true;
+    while (found) {
+        if(curr -> c0 != nullptr) {
+            hist.push(curr);
+            curr = curr-> c0;
+            temp.push_back('0');
+        } else if (curr -> c1  != nullptr) {
+            hist.push(curr);
+            curr = curr-> c1;
+            temp.push_back('1');
+        } else {
+            Codes[(char) (inputs[curr -> ident].first)] = temp;
+            curr2 = curr;
+            while(curr-> c1 == nullptr || curr -> c1 == curr2 ) {
+                if (curr == root) {
+                    found = false;
+                    break;
+                }
+                temp.pop_back();
+                curr2 = curr;
+                curr = hist.top();
+                hist.pop();
+            }
+            if (!found) {return;}
+            
+            hist.push(curr);
+            curr = curr -> c1;
+            temp.push_back('1');
+                
+            
+        }
+    }
+}
+
+string bytePacking(const string& input) {
+    string s = "";
+    string temp;
+    int i = 0;
+    while(i+7 < input.size()) {
+        s += static_cast<char>(stoi(input.substr(i,8), nullptr, 2));
+        i += 8;
+    }
+    
+    temp = input.substr(i);
+    while(temp.size() < 8) {
+        temp += '0';
+    }
+    s += static_cast<char> (stoi(temp,nullptr,2));
+    return s; 
+}
+
+string readMessage(string path) {
+    ifstream file(path,ios::binary);
+    string s((istreambuf_iterator<char>(file)),
+    istreambuf_iterator<char>());
+    vector<pair<int,uint32_t>> Codes;
+    int i = 1;
+    int cap = s[4];  
+    while(i <= cap) {
+        Codes.push_back(pair<int,uint32_t> {0,0});
+        Codes[i - 1].first = s[5*i];
+        byte4_to_freq(s,i,Codes[i - 1].second);
+        i++; 
+    }
+
+    i = 5*i;
+    string message;
+    Bintree* root = getTree(Codes);
+    cap = s.size();
+    while(i < cap ) {
+        for(int j = 0; j < 8; j ++) {
+            message.push_back(static_cast<char>('0' + ((s[i] >> (7 - j)) & 1)));
+        }
+        i ++;
+    }
+
+    string ans = decode(root,message,Codes);
+
+
+    return ans;  
+
+
+
 }
 
 
@@ -535,7 +648,7 @@ string solveStep7()  {
 
 
     }
-
+// driver: Denys
 string solveStep8()  { 
     vector<string> arr = partsOf("clue3/clue3_tree_map.txt");
     int d= 0 ;
@@ -544,7 +657,9 @@ string solveStep8()  {
     
     /* clue3_tree_map.txt     (in clue3.zip) */ 
     return decode(root,arr[2]); }
-// driver: Luis
+
+
+    // driver: Luis
 string solveStep9()  { /* s9_bits.txt            */ 
     string s = "";
     string temp;
@@ -563,39 +678,14 @@ string solveStep9()  { /* s9_bits.txt            */
     s += static_cast<char> (stoi(temp,nullptr,2));
     return s; 
 }
+
+
 //driver: Luis
 string solveStep10() {
-    ifstream file("clue4/clue4_sealed_box.huff",ios::binary);
-    string s((istreambuf_iterator<char>(file)),
-    istreambuf_iterator<char>());
-    vector<pair<int,uint32_t>> Codes;
-    cout<< s.substr(0,4) << endl;
-    int i = 1;
-    int cap = s[4]; 
-    cout<<cap<<endl; 
-    while(i <= cap) {
-        Codes.push_back(pair<int,uint32_t> {0,0});
-        Codes[i - 1].first = s[5*i];
-        byte4_to_freq(s,i,Codes[i - 1].second);
-        i++; 
-    }
-
-    i = 5*i;
-    string message;
-    Bintree* root = getTree(Codes);
-    cap = s.size();
-    while(i < cap ) {
-        for(int j = 0; j < 8; j ++) {
-            message.push_back(static_cast<char>('0' + ((s[i] >> (7 - j)) & 1)));
-        }
-        i ++;
-    }
-
-    string ans = decode(root,message,Codes);
 
 
 
-    return ans;  
+    return readMessage("clue4/clue4_sealed_box.huff");  
 
 
 
@@ -603,41 +693,53 @@ string solveStep10() {
 
 //driver: Luis
 string solveStep11() { /* clue5_last_lock.huff   (in clue5.zip) */ 
-    ifstream file("clue5/clue5_last_lock.huff",ios::binary);
-    string s((istreambuf_iterator<char>(file)),
-    istreambuf_iterator<char>());
-    vector<pair<int,uint32_t>> Codes;
-    cout<< s.substr(0,4) << endl;
-    int i = 1;
-    int cap = s[4]; 
-    cout<<cap<<endl; 
-    while(i <= cap) {
-        Codes.push_back(pair<int,uint32_t> {0,0});
-        Codes[i - 1].first = s[5*i];
-        byte4_to_freq(s,i,Codes[i - 1].second);
-        i++; 
-    }
-
-    i = 5*i;
-    string message;
-    Bintree* root = getTree(Codes);
-    cap = s.size();
-    while(i < cap ) {
-        for(int j = 0; j < 8; j ++) {
-            message.push_back(static_cast<char>('0' + ((s[i] >> (7 - j)) & 1)));
-        }
-        i ++;
-    }
-
-    string ans = decode(root,message,Codes);
+    
 
 
 
-    return ans;  
-
+    return readMessage("clue5/clue5_last_lock.huff");  
 }
 
-string solveStep12() { /* s12_input.txt -> also save your file as s12.huff */ return ""; }
+string solveStep12() { 
+    ofstream outFile("s12.huff", std::ios::out | std::ios::trunc);
+    /* s12_input.txt -> also save your file as s12.huff */ 
+    
+    string t = partsOf("s12_input.txt")[0];
+    vector<pair<int,uint32_t>> freq; // frequency Table
+    unordered_map<char,string> Codes; // Used to code the characters into strings
+    createTable(t,freq);
+    Bintree* root = getTree(freq);
+    
+    outFile << "HUF1";
+    outFile << (unsigned char) (freq.size());
+    // frequency table
+    array<char,4> packed;
+    for (pair<int,uint32_t> pair : freq) {
+        outFile << (unsigned char) (pair.first);
+        packed = packFreqByte(pair.second);
+        for (int j = 0; j < 4; j ++ ) {
+            outFile << packed[j] ;
+        }
+        
+    }
+
+    // making the code
+    string message = "";
+    getCodesTree(Codes,root,freq);
+    
+    for (char c : t) {
+        message += Codes[c];
+    }
+    
+
+    // byte packing
+    outFile << bytePacking(message); 
+    
+    
+
+    outFile.close(); 
+
+    return readMessage("s12.huff"); }
 
 // ----------------------------------------------------------------- main ----
 // Run:  ./huff 3     -> prints step 3's answer and
@@ -657,6 +759,9 @@ int main(int argc, char** argv) {
     }
     cout << "Step " << step << " answer:\n" << answer << "\n";
     cout << "Stage key: " << checksum(answer) << "  (last two digits: " << checksum(answer) % 100 << ")\n";
+
+    //testing
+
     return 0;
 }
 
