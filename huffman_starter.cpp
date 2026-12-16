@@ -563,7 +563,7 @@ string solveStep9()  { /* s9_bits.txt            */
     s += static_cast<char> (stoi(temp,nullptr,2));
     return s; 
 }
-
+//driver: Luis
 string solveStep10() {
     ifstream file("clue4/clue4_sealed_box.huff",ios::binary);
     string s((istreambuf_iterator<char>(file)),
@@ -578,7 +578,6 @@ string solveStep10() {
         Codes[i - 1].first = s[5*i];
         byte4_to_freq(s,i,Codes[i - 1].second);
         i++; 
-        cout << Codes[i-1].first << endl;
     }
 
     i = 5*i;
@@ -602,8 +601,41 @@ string solveStep10() {
 
 }
 
+//driver: Luis
+string solveStep11() { /* clue5_last_lock.huff   (in clue5.zip) */ 
+    ifstream file("clue5/clue5_last_lock.huff",ios::binary);
+    string s((istreambuf_iterator<char>(file)),
+    istreambuf_iterator<char>());
+    vector<pair<int,uint32_t>> Codes;
+    cout<< s.substr(0,4) << endl;
+    int i = 1;
+    int cap = s[4]; 
+    cout<<cap<<endl; 
+    while(i <= cap) {
+        Codes.push_back(pair<int,uint32_t> {0,0});
+        Codes[i - 1].first = s[5*i];
+        byte4_to_freq(s,i,Codes[i - 1].second);
+        i++; 
+    }
 
-string solveStep11() { /* clue5_last_lock.huff   (in clue5.zip) */ return ""; }
+    i = 5*i;
+    string message;
+    Bintree* root = getTree(Codes);
+    cap = s.size();
+    while(i < cap ) {
+        for(int j = 0; j < 8; j ++) {
+            message.push_back(static_cast<char>('0' + ((s[i] >> (7 - j)) & 1)));
+        }
+        i ++;
+    }
+
+    string ans = decode(root,message,Codes);
+
+
+
+    return ans;  
+
+}
 
 string solveStep12() { /* s12_input.txt -> also save your file as s12.huff */ return ""; }
 
