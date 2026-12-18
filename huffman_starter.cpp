@@ -743,6 +743,16 @@ string solveStep12() {
 
     return output; }
 
+
+string solveStep13() { /* clue5_last_lock.huff   (in clue5.zip) */ 
+    
+
+
+
+    return readMessage("practice_final.huff");  
+}
+
+
 // ----------------------------------------------------------------- main ----
 // Run:  ./huff 3     -> prints step 3's answer and
 //  its stage key
@@ -757,7 +767,8 @@ int main(int argc, char** argv) {
         case 7: answer = solveStep7(); break;   case 8: answer = solveStep8(); break;
         case 9: answer = solveStep9(); break;   case 10: answer = solveStep10(); break;
         case 11: answer = solveStep11(); break; case 12: answer = solveStep12(); break;
-        default: cout << "Steps are 1-12\n"; return 0;
+        case 13: answer = solveStep13(); break;
+        default: cout << "Steps are 1-13\n"; return 0;
     }
     cout << "Step " << step << " answer:\n" << answer << "\n";
     cout << "Stage key: " << checksum(answer) << "  (last two digits: " << checksum(answer) % 100 << ")\n";
@@ -782,4 +793,5 @@ int main(int argc, char** argv) {
 ./huff 10
 ./huff 11
 ./huff 12
+./huff 13
 */
