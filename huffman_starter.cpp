@@ -710,15 +710,17 @@ string solveStep12() {
     createTable(t,freq);
     Bintree* root = getTree(freq);
     
-    outFile << "HUF1";
-    outFile << (unsigned char) (freq.size());
+    string output = "";
+
+    output += "HUF1";
+    output+= (unsigned char) (freq.size());
     // frequency table
     array<char,4> packed;
     for (pair<int,uint32_t> pair : freq) {
-        outFile << (unsigned char) (pair.first);
+        output += (unsigned char) (pair.first);
         packed = packFreqByte(pair.second);
         for (int j = 0; j < 4; j ++ ) {
-            outFile << packed[j] ;
+            output += packed[j] ;
         }
         
     }
@@ -733,13 +735,13 @@ string solveStep12() {
     
 
     // byte packing
-    outFile << bytePacking(message); 
+    output += bytePacking(message); 
     
-    
+    outFile << output;
 
     outFile.close(); 
 
-    return readMessage("s12.huff"); }
+    return output; }
 
 // ----------------------------------------------------------------- main ----
 // Run:  ./huff 3     -> prints step 3's answer and
